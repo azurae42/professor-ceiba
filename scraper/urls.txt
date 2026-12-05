@@ -1,0 +1,14 @@
+pikachu_pokemon|https://bulbapedia.bulbagarden.net/wiki/Pikachu_(Pok%C3%A9mon)
+electric_type|https://bulbapedia.bulbagarden.net/wiki/Electric_(type)
+thunderbolt_move|https://bulbapedia.bulbagarden.net/wiki/Thunderbolt_(move)
+#ash_ketchum|https://bulbapedia.bulbagarden.net/wiki/Ash_Ketchum
+#professor_oak|https://bulbapedia.bulbagarden.net/wiki/Professor_Oak
+#ep001|https://bulbapedia.bulbagarden.net/wiki/EP001
+paralysis|https://bulbapedia.bulbagarden.net/wiki/Paralysis_(status_condition)
+static|https://bulbapedia.bulbagarden.net/wiki/Static_(Ability)
+gigantamax|https://bulbapedia.bulbagarden.net/wiki/Gigantamax
+kanto|https://bulbapedia.bulbagarden.net/wiki/Kanto
+types_template|https://bulbapedia.bulbagarden.net/wiki/Template:Types
+type|https://bulbapedia.bulbagarden.net/wiki/Type
+regions|https://bulbapedia.bulbagarden.net/wiki/Template:Regions
+national_pokedex|https://bulbapedia.bulbagarden.net/wiki/List_of_Pok%C3%A9mon_by_National_Pok%C3%A9dex_number
