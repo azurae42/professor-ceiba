@@ -1,0 +1,18 @@
+# Python dependencies for the Pokémon RAG project
+# Install with: pip install -r requirements.txt
+# Needs Python 3.9+
+
+# --- fetch-pokedex.py (scraper) ---
+requests>=2.31
+beautifulsoup4>=4.12
+lxml>=5.0
+
+# --- cleaner script (not written yet) ---
+# add whatever it needs here
+
+# --- RAG app (not started yet) ---
+# streamlit
+# fastapi
+# uvicorn
+# chromadb
+# google-genai
