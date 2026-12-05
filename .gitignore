@@ -1,5 +1,10 @@
-cache/
-data/
+.venv
+venv
+
+cache/*
+!cache/HTMLS_HERE
+data/*
+!data/CLEAN_DATA_HERE
 
 
 ## default gitignore for python by github.
