@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""fetch-pokedex.py — download the raw Bulbapedia HTML for every released Pokémon.
+"""fetch-pokedex.py — download the raw WikiDex HTML for every released Pokémon.
 
 Layout (all relative to this script's folder):
     cache/national_pokedex.html   National Pokédex list page (fetched if missing)
@@ -34,13 +34,13 @@ ROOT = Path(__file__).resolve().parent
 CACHE_DIR = ROOT / "cache"
 DATA_DIR = ROOT / "data"
 
-BASE_URL = "https://bulbapedia.bulbagarden.net"
-INDEX_URL = BASE_URL + "/wiki/List_of_Pok%C3%A9mon_by_National_Pok%C3%A9dex_number"
+BASE_URL = "https://www.wikidex.net"
+INDEX_URL = BASE_URL + "/wiki/Lista_de_Pok%C3%A9mon"
 INDEX_HTML = CACHE_DIR / "national_pokedex.html"
 INDEX_CSV = CACHE_DIR / "pokedex.csv"
 
 # Be a polite, identifiable client. Add your contact info if you like.
-USER_AGENT = "pokemon-rag-class-project/0.1 (university AI course; personal, non-commercial) "
+USER_AGENT = "pokemon-rag-class-project/0.1 (university AI course; personal, non-commercial)"
 
 MAX_RETRIES = 4
 TIMEOUT = 30  # seconds
@@ -54,33 +54,36 @@ def slugify(name: str) -> str:
     """Lowercase, filesystem-safe version of a Pokémon name.
 
     Nidoran♀ -> nidoran-f   Mr. Mime -> mr-mime   Flabébé -> flabebe
-    Farfetch'd -> farfetchd   Type: Null -> type-null   Porygon-Z -> porygon-z
+    Farfetch’d -> farfetchd   Type: Null -> type-null   Porygon-Z -> porygon-z
     """
     name = name.replace("♀", "-f").replace("♂", "-m")
     name = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode()
-    name = name.lower().replace("'", "").replace(".", "")
+    name = name.lower().replace("'", "").replace("’", "").replace(".", "")
     return re.sub(r"[^a-z0-9]+", "-", name).strip("-")
 
 
 def parse_index(html: str) -> list[dict]:
     """Return [{idx, name, url}, ...] for every released Pokémon, in dex order.
 
+    WikiDex tables (`table.tabpokemon`) have columns: # | Nombre | Tipos | Japonés.
     Rows we deliberately skip:
-      * alternate forms (Alolan, Galarian, Hisuian, ...): their first cell is empty
-      * unreleased Pokémon: their number is shown as "#????"
+      * alternate forms (Alola, Galar, Hisui, Paldea, ...): the main row uses
+        `rowspan`, so subsequent form rows start directly with the name cell
+        and fail the 4-digit index match
+      * unreleased Pokémon: their index is not a 4-digit number (e.g. "????")
     """
     soup = BeautifulSoup(html, "lxml")
     rows, seen = [], set()
 
-    for table in soup.select("table.roundy"):
+    for table in soup.select("table.tabpokemon"):
         for tr in table.find_all("tr"):
             cells = tr.find_all("td", recursive=False)
-            if len(cells) < 3:
+            if len(cells) < 2:
                 continue
-            m = re.fullmatch(r"#(\d{4})", cells[0].get_text(strip=True))
+            m = re.fullmatch(r"(\d{4})", cells[0].get_text(strip=True))
             if not m:
-                continue  # alt form, unreleased, or not a Pokémon row
-            link = cells[2].find("a", href=True)
+                continue  # alt form row (shifted by rowspan), unreleased, or header
+            link = cells[1].find("a", href=True)
             if link is None:
                 continue
             idx = int(m.group(1))
@@ -206,7 +209,7 @@ def fmt_eta(seconds: float) -> str:
 # Main
 # --------------------------------------------------------------------------- #
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Fetch Bulbapedia pages for the full National Pokédex.")
+    ap = argparse.ArgumentParser(description="Fetch WikiDex pages for the full National Pokédex.")
     ap.add_argument("--limit", type=int, default=None, help="download at most N missing pages (for testing)")
     args = ap.parse_args()
 
@@ -232,7 +235,7 @@ def main() -> int:
     # 2) pokedex.csv
     rows = parse_index(index_html)
     if not rows:
-        print("No Pokémon rows found in the list page — did Bulbapedia's layout change?", file=sys.stderr)
+        print("No Pokémon rows found in the list page — did WikiDex's layout change?", file=sys.stderr)
         return 1
     write_csv(rows, INDEX_CSV)
 
