@@ -55,11 +55,13 @@ KEEP_H2 = {
     "etimología", "biología", "evolución", "otros datos", "descripción pokédex",
     "localización", "movimientos", "características de combate",
     "debilidades y resistencias", "curiosidades",
+    "historia", "diferencia de sexo"
 }
 SKIP_H2 = {
     "iconos", "sprites", "capturas del modelo 3d", "grito", "otras apariciones",
     "imágenes", "galería", "en otros idiomas", "anotaciones", "véase también",
     "referencias", "notas", "enlaces externos", "en el pokémon center mega tokyo",
+    "vídeos"
 }
 # Sub-sections (h3) that are never kept under these h2s (spin-offs, anime, events...).
 H3_SKIP_ALL_UNDER = {"descripción pokédex", "localización", "otros datos"}
