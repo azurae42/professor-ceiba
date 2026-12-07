@@ -278,6 +278,21 @@ def chunk_dir(directory: str | Path, **kw) -> list[Chunk]:
 # --------------------------------------------------------------------------- #
 # CLI: inspect chunking without touching the API
 # --------------------------------------------------------------------------- #
+GENERATIONS = [(1, 151), (152, 251), (252, 386), (387, 493), (494, 649),
+               (650, 721), (722, 809), (810, 905), (906, 1025)]
+
+
+def _by_generation(chunks: list[Chunk], daily: int) -> None:
+    print(f"\n gen  dex range    files  chunks  cumulative  days@{daily}/day")
+    total = 0
+    for g, (lo, hi) in enumerate(GENERATIONS, 1):
+        cs = [c for c in chunks if c.idx.isdigit() and lo <= int(c.idx) <= hi]
+        if not cs:
+            continue
+        total += len(cs)
+        print(f"  {g}   {lo:>4}-{hi:<4}  {len({c.source for c in cs}):>6}  {len(cs):>6}  {total:>10}  {total / daily:>6.1f}")
+
+
 def _main() -> int:
     ap = argparse.ArgumentParser(description="Inspect how cleaned articles get chunked.")
     ap.add_argument("path", type=Path, help="a .md file or a directory of them")
@@ -285,10 +300,16 @@ def _main() -> int:
     ap.add_argument("--overlap", type=int, default=DEFAULT_OVERLAP)
     ap.add_argument("--min-words", type=int, default=DEFAULT_MIN_WORDS)
     ap.add_argument("--show", type=int, default=0, help="print the first N chunks in full")
+    ap.add_argument("--range", default=None, metavar="A-B", help="only dex numbers A..B, e.g. 1-151")
+    ap.add_argument("--by-gen", action="store_true", help="chunk counts per generation + days of quota")
+    ap.add_argument("--daily", type=int, default=900, help="embedding texts you can send per day (default 900)")
     args = ap.parse_args()
 
     kw = dict(max_words=args.max_words, overlap=args.overlap, min_words=args.min_words)
     chunks = chunk_dir(args.path, **kw) if args.path.is_dir() else chunk_file(args.path, **kw)
+    if args.range:
+        lo, _, hi = args.range.partition("-")
+        chunks = [c for c in chunks if c.idx.isdigit() and int(lo) <= int(c.idx) <= int(hi or lo)]
     if not chunks:
         print("no chunks produced", file=sys.stderr)
         return 1
@@ -303,6 +324,8 @@ def _main() -> int:
     small = sum(1 for s in sizes if s < args.min_words // 2)
     if small:
         print(f"{small} chunk(s) under {args.min_words // 2} words")
+    if args.by_gen:
+        _by_generation(chunks, args.daily)
     for c in chunks[: args.show]:
         print(f"\n--- {c.id} | {c.section} | {c.words} words ---\n{c.text}")
     return 0
