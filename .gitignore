@@ -5,7 +5,8 @@ cache/*
 !cache/HTMLS_HERE
 data/*
 !data/CLEAN_DATA_HERE
-
+chroma/*
+!chroma/CHROMADB_HERE
 
 ## default gitignore for python by github.
 

@@ -7,10 +7,11 @@ requests
 beautifulsoup4
 lxml
 
-# --- RAG app (not started yet) ---
+# --- RAG app (currently w.i.p.) ---
 # streamlit
-# fastapi
-# uvicorn
-# chromadb
+fastapi
+uvicorn
+chromadb
 google-genai
 python-dotenv
+python-multipart

@@ -1,0 +1,9 @@
+# Get a key at https://aistudio.google.com/apikey  (do NOT commit your real .env)
+GOOGLE_API_KEY=
+
+# Generation model (see AI Studio -> Rate limits for per-model quotas)
+GEN_MODEL=gemini-3.1-flash-lite
+
+# Embedding limits. Defaults fit the free plan; raise them if billing is enabled:
+# EMBED_RPM=1500
+# EMBED_TPM=800000

@@ -204,7 +204,7 @@ def chunk_markdown(
 ) -> list[Chunk]:
     meta, body = parse_front_matter(md)
     name = meta.get("name") or _title_from_body(body) or Path(source).stem
-    idx = str(meta.get("idx") or Path(source).stem[:4])
+    idx = str(meta.get("idx") or re.sub(r"[^a-z0-9]+", "-", Path(source).stem.lower()).strip("-")[:40] or "doc")
     types = ", ".join(meta["types"]) if isinstance(meta.get("types"), list) else str(meta.get("types", ""))
     url = str(meta.get("url", ""))
 
