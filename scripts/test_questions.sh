@@ -1,6 +1,7 @@
 #!/bin/bash
 
 QUESTIONS=(
+    "¿Qué sabemos de Pikachu?"
     "¿Cuál es la habilidad oculta de Bulbasaur?"
     "¿Qué Pokémon de tipo fantasma tiene la habilidad Levitación?"
     "¿Cuántas copas de Pokémon TCG ganó Ash en el anime?"

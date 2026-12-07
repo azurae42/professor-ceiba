@@ -80,6 +80,25 @@ PREGUNTA: {question}
 
 RESPUESTA:"""
 
+CONDENSE_PROMPT = """Tu tarea es reescribir la ÚLTIMA pregunta de una conversación para que se entienda sola, \
+sin necesidad del historial.
+
+Reglas:
+- Resuelve las referencias ("él", "ese Pokémon", "sus habilidades", "la segunda") usando el historial, \
+nombrando explícitamente al Pokémon o al tema.
+- Si el usuario acepta una invitación del asistente (por ejemplo responde "sí" o "claro" a "¿Te gustaría conocer \
+más sobre sus habilidades o sus movimientos?"), conviértelo en la pregunta correspondiente. Si acepta varias \
+opciones, inclúyelas todas.
+- Si la última pregunta ya se entiende sola o cambia de tema, devuélvela sin cambios.
+- No respondas la pregunta ni agregues datos o suposiciones. Devuelve solo la pregunta reescrita, en una línea.
+
+HISTORIAL:
+{history}
+
+ÚLTIMA PREGUNTA: {question}
+
+PREGUNTA INDEPENDIENTE:"""
+
 class GenerationError(RuntimeError):
     pass
 
@@ -105,8 +124,8 @@ class Generator:
         self.model = model or config.GEN_MODEL
         self._thinking_ok = True
 
-    def _config(self) -> types.GenerateContentConfig:
-        kw = dict(temperature=TEMPERATURE, max_output_tokens=config.MAX_OUTPUT_TOKENS)
+    def _config(self, temperature: float = TEMPERATURE, max_tokens: int | None = None) -> types.GenerateContentConfig:
+        kw = dict(temperature=temperature, max_output_tokens=max_tokens or config.MAX_OUTPUT_TOKENS)
         if self._thinking_ok:
             try:
                 kw["thinking_config"] = types.ThinkingConfig(thinking_level="minimal")
@@ -141,3 +160,18 @@ class Generator:
         if not text or NO_EVIDENCE_TOKEN in text:
             return ABSTAIN_MESSAGE, True
         return text, False
+
+    def condense(self, question: str, history: list[dict]) -> str:
+        """Rewrites a follow-up into a standalone question. Never raises: on any problem, returns the original."""
+        if not history:
+            return question
+        lines = [f"{'Usuario' if m.get('role') == 'user' else 'Asistente'}: {str(m.get('content', ''))[:600]}"
+                 for m in history[-6:]]
+        prompt = CONDENSE_PROMPT.format(history="\n".join(lines), question=question.strip())
+        try:
+            resp = self.client.models.generate_content(
+                model=self.model, contents=prompt, config=self._config(temperature=0.0, max_tokens=120))
+            text = (resp.text or "").strip().splitlines()[0].strip().strip('"“”«»') if resp.text else ""
+        except Exception:
+            return question
+        return text if 3 < len(text) <= 300 else question

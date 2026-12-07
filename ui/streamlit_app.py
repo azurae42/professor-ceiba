@@ -220,6 +220,9 @@ def main() -> None:
         st.warning("Escribe una pregunta antes de enviar.")
         return
 
+    prior = [{"role": m["role"], "content": m["content"] if m["role"] == "user" else m["data"]["answer"]}
+             for m in st.session_state.history if m["role"] == "user" or not m.get("error")][-6:]
+
     user_msg = {"role": "user", "content": question.strip()}
     st.session_state.history.append(user_msg)
     render_message(user_msg, health)
@@ -228,7 +231,7 @@ def main() -> None:
         with st.spinner("Consultando…"):
             try:
                 data = call("POST", "/query", timeout=QUERY_TIMEOUT,
-                            json={"question": question.strip(), "top_k": top_k})
+                            json={"question": question.strip(), "top_k": top_k, "history": prior})
                 msg = {"role": "assistant", "data": data}
             except ApiError as exc:
                 msg = {"role": "assistant", "error": True, "content": str(exc)}

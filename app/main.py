@@ -83,11 +83,17 @@ CACHE_MAX = 128
 # --------------------------------------------------------------------------- #
 # Schemas
 # --------------------------------------------------------------------------- #
+class HistoryMessage(BaseModel):
+    role: str = Field(..., description="'user' o 'assistant'")
+    content: str = Field(..., max_length=2000)
+
+
 class QueryRequest(BaseModel):
     question: str = Field(..., description="Pregunta en lenguaje natural")
     top_k: int | None = Field(None, ge=1, le=10, description=f"Chunks a recuperar (por defecto {config.TOP_K})")
     source: str | None = Field(None, description="Opcional: limitar la búsqueda a un archivo, p. ej. 0025_pikachu.md")
-
+    history: list[HistoryMessage] = Field(default_factory=list, max_length=12,
+                                          description="Mensajes previos de la conversación (para preguntas de seguimiento)")
 
 class Citation(BaseModel):
     n: int
@@ -108,7 +114,7 @@ class QueryResponse(BaseModel):
     citations: list[Citation]       # chunks the answer actually cites ([n])
     retrieved: list[Citation]       # everything retrieved, in prompt order
     cached: bool = False
-
+    standalone_question: str | None = None   # the question as rewritten from the history (None if unchanged)
 
 # --------------------------------------------------------------------------- #
 # /health
@@ -218,11 +224,19 @@ def _abstain(reason: str, retrieved: list[Citation], best: float | None, message
 
 @app.post("/query", response_model=QueryResponse, tags=["query"], summary="Pregunta con respuesta anclada en evidencia")
 def query(req: QueryRequest) -> QueryResponse:
-    question = req.question.strip()
-    if not question:
+    original = req.question.strip()
+    if not original:
         raise HTTPException(422, "La pregunta está en blanco.")
     k = req.top_k or config.TOP_K
-    key = (" ".join(question.lower().split()), k, req.source)
+
+    question = original                                            # NEW: follow-ups become standalone questions
+    if req.history:
+        try:
+            question = S.generator.condense(original, [m.model_dump() for m in req.history])
+        except GenerationError as exc:
+            raise HTTPException(503, f"Error del modelo de generación: {exc}")
+
+    key = (" ".join(question.lower().split()), k, req.source)      # NEW: cache on the rewritten question
     if key in CACHE:
         CACHE.move_to_end(key)
         return CACHE[key].model_copy(update={"cached": True})
@@ -257,6 +271,7 @@ def query(req: QueryRequest) -> QueryResponse:
             resp = QueryResponse(answer=answer, abstained=False, best_score=best,
                                  citations=cites, retrieved=retrieved)
 
+    resp.standalone_question = question if question != original else None   # NEW
     CACHE[key] = resp
     if len(CACHE) > CACHE_MAX:
         CACHE.popitem(last=False)
