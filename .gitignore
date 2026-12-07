@@ -7,7 +7,8 @@ data/*
 !data/CLEAN_DATA_HERE
 chroma/*
 !chroma/CHROMADB_HERE
-
+test/*
+!test/TEST_RESULTS
 ## default gitignore for python by github.
 
 # Byte-compiled / optimized / DLL files
