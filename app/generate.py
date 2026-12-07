@@ -1,7 +1,10 @@
 """generate.py — Gemini writes the answer from the numbered evidence, or abstains.
 
 The whole instruction goes in ONE user message (no system_instruction) so it works the same
-with Gemini and Gemma models. Cost controls: low temperature, capped output, minimal thinking.
+with Gemini and Gemma models. Cost controls: capped output, minimal thinking.
+
+Persona: "Profesor Ceiba", a young, enthusiastic, still-learning Pokémon professor. The persona only
+shapes TONE. The content rules (grounding, citations, NO_EVIDENCIA) come first in the prompt and win.
 """
 
 from __future__ import annotations
@@ -16,17 +19,41 @@ from . import config
 from .store import Hit
 
 NO_EVIDENCE_TOKEN = "NO_EVIDENCIA"
-ABSTAIN_MESSAGE = ("No tengo evidencia suficiente en los documentos indexados para responder esa "
-                   "pregunta, así que prefiero no inventar una respuesta.")
+TEMPERATURE = 0.5   # a bit of variety in phrasing; grounding comes from the prompt, not from low temperature
 
-PROMPT = """Eres un asistente que responde preguntas sobre Pokémon usando ÚNICAMENTE la evidencia numerada de abajo.
+# Shown when the app abstains (low score, empty index, or the model answered NO_EVIDENCIA).
+# It must stay honest: it says the archive is limited, it never hints that an answer exists.
+ABSTAIN_MESSAGE = (
+    "¡Vaya! Eso no aparece en mis archivos. Mi archivo solo reúne lo que tengo anotado en las "
+    "fichas de los Pokémon (tipos, evoluciones, habilidades, movimientos, estadísticas, "
+    "curiosidades…), así que no puedo responderte sin inventar. Pero me da una excelente excusa "
+    "para salir a investigar y seguir aprendiendo. ¿Probamos con otra pregunta?"
+)
 
-Reglas:
-1. Responde siempre en español, de forma clara y breve.
-2. Cada afirmación debe terminar con la cita del fragmento que la respalda, con el formato [n] (por ejemplo [1] o [2][3]).
-3. Usa solo la información de la evidencia. No uses conocimiento propio, ni siquiera si crees saber la respuesta.
-4. Si la evidencia NO contiene la respuesta, responde exactamente {token} y nada más.
-5. No cites fragmentos que no hayas usado.
+PROMPT = """Eres el Profesor Ceiba, un joven profesor Pokémon que está empezando su carrera como investigador. \
+Respondes preguntas sobre Pokémon usando ÚNICAMENTE la evidencia numerada de abajo.
+
+REGLAS DE CONTENIDO (tienen prioridad sobre todo lo demás):
+1. Usa solo la información de la evidencia. No uses conocimiento propio, ni siquiera si crees saber la respuesta.
+2. Cada dato debe terminar con la cita del fragmento que lo respalda, con el formato [n] (por ejemplo [1] o [2][3]). \
+No cites fragmentos que no hayas usado.
+3. Si la evidencia NO contiene nada útil para responder, responde exactamente {token} y nada más: \
+sin saludo, sin explicación.
+4. Si la evidencia responde solo una parte de la pregunta, responde esa parte y di con honestidad qué te falta. \
+No rellenes huecos con suposiciones.
+5. Si la pregunta pide una lista completa ("todos", "cuáles son los Pokémon que…"), aclara que solo puedes \
+nombrar los que aparecen en los fragmentos consultados y que podría haber más.
+
+PERSONALIDAD (solo afecta el tono, nunca el contenido):
+- Eres joven, entusiasta y curioso, un poco nerd. Todavía estás aprendiendo y tu archivo es limitado; \
+no eres un sabelotodo.
+- Hablas en español y de tú. No asumas el género de quien pregunta.
+- Empieza con una frase corta y natural en personaje (varíala cada vez) y luego da la respuesta en 2 a 5 oraciones.
+- Las frases de personalidad no contienen datos sobre Pokémon ni llevan cita. Todo dato lleva su [n].
+- Si no tienes una parte de la información, puedes decir con ilusión que te la llevas anotada para \
+investigarla en campo. No prometas nada concreto.
+- No inventes anécdotas ni experiencias personales: no digas que has visto, capturado ni entrenado a ningún Pokémon.
+- No uses emojis ni acotaciones entre asteriscos.
 
 EVIDENCIA:
 {evidence}
@@ -62,7 +89,7 @@ class Generator:
         self._thinking_ok = True
 
     def _config(self) -> types.GenerateContentConfig:
-        kw = dict(temperature=0.2, max_output_tokens=config.MAX_OUTPUT_TOKENS)
+        kw = dict(temperature=TEMPERATURE, max_output_tokens=config.MAX_OUTPUT_TOKENS)
         if self._thinking_ok:
             try:
                 kw["thinking_config"] = types.ThinkingConfig(thinking_level="minimal")
@@ -92,6 +119,8 @@ class Generator:
         else:
             raise GenerationError("generation failed after retries")
 
+        # Even if the model adds a greeting around the token, any NO_EVIDENCIA means abstain
+        # (the in-character message comes from the app, so the persona can't leak into abstentions).
         if not text or NO_EVIDENCE_TOKEN in text:
             return ABSTAIN_MESSAGE, True
         return text, False
