@@ -7,3 +7,7 @@ GEN_MODEL=gemini-3.1-flash-lite
 # Embedding limits. Defaults fit the free plan; raise them if billing is enabled:
 # EMBED_RPM=1500
 # EMBED_TPM=800000
+
+# Minimum retrieval score. DON'T TOUCH.
+# Calibrated with `scripts/calibrate.py`.
+MIN_SCORE=0.65
