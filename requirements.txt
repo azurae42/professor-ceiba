@@ -1,17 +1,23 @@
-# Python dependencies for the Pokémon RAG project
-# Install with: pip install -r requirements.txt
-# Needs Python 3.9+
+# Dependencias del proyecto Profesor Ceiba (RAG de Pokémon).
+# Instalación:  pip install -r requirements.txt
+# Probado con Python 3.14 en Ubuntu.
 
-# --- fetch-pokedex.py (scraper) and clean-pokedex.py (parser) ---
-requests
-beautifulsoup4
-lxml
+# --- Obtención y limpieza del corpus (scripts/fetch_pokedex.py, scripts/clean_pokedex.py) ---
+requests==2.34.2
+beautifulsoup4==4.15.0
+lxml==6.2.1
 
-# --- RAG app (currently w.i.p.) ---
-streamlit
-fastapi
-uvicorn
-chromadb
-google-genai
-python-dotenv
-python-multipart
+# --- API (FastAPI) ---
+fastapi==0.165.2
+uvicorn==0.55.0
+pydantic==2.14.4
+python-multipart==0.0.34
+python-dotenv==1.2.4
+
+# --- Índice vectorial y Google AI ---
+chromadb==1.5.9
+google-genai==3.7.0
+
+# --- Interfaz (Streamlit) ---
+streamlit==1.68.0
+httpx==0.29.0
