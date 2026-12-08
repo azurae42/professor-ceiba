@@ -26,5 +26,5 @@ UPLOAD_DIR = Path(os.getenv("UPLOAD_DIR", ROOT / "uploads"))
 
 # Retrieval / answering
 TOP_K = int(os.getenv("TOP_K", "5"))
-MIN_SCORE = float(os.getenv("MIN_SCORE", "0.55"))   # cosine similarity of the best chunk; calibrate with scripts/calibrate.py
+MIN_SCORE = float(os.getenv("MIN_SCORE", "0.65"))   # cosine similarity of the best chunk; calibrate with scripts/calibrate.py
 MAX_OUTPUT_TOKENS = int(os.getenv("MAX_OUTPUT_TOKENS", "700"))
