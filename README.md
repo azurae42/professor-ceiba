@@ -47,7 +47,7 @@ cp .env.example .env
 
 ### 3. Corpus e índice
 
-`data/`, `cache/` y `chroma/` no están en el repositorio por su tamaño. Descárgalos de (Google Drive)[<https://drive.google.com/drive/folders/120AQY3LuxPR3MToEdwl-gXTbubp2JXuC?usp=drive_link>] y descomprime cada zip en la raíz del proyecto, de modo que existan las carpetas `data/`, `cache/` y `chroma/`.
+**IMPORTANTE**. `data/`, `cache/` y `chroma/` no están en el repositorio por su tamaño. Descárgalos de la [carpeta de Google Drive](<https://drive.google.com/drive/folders/120AQY3LuxPR3MToEdwl-gXTbubp2JXuC?usp=drive_link>) y descomprime cada zip en la raíz del proyecto, de modo que existan las carpetas `data/`, `cache/` y `chroma/`.
 
 | Carpeta | Contenido | ¿Hace falta? |
 |---|---|---|
@@ -196,4 +196,6 @@ El texto del corpus proviene de [WikiDex](https://www.wikidex.net) y está bajo 
 
 ## Evidencias de la entrega
 
-Video y capturas: (Google Drive)[<https://drive.google.com/drive/folders/120AQY3LuxPR3MToEdwl-gXTbubp2JXuC?usp=drive_link>] (Streamlit con respuesta, citas y scores; la misma pregunta vía `/docs` o `curl`; una pregunta fuera de dominio con abstención).
+- [Video y capturas](<https://drive.google.com/drive/folders/1dokXkAMDjDn2C8e7-yg1zRHcJdn5XFow?usp=drive_link>)
+- [Google Drive con `data/`, `cache/` y `chroma/`](<https://drive.google.com/drive/folders/120AQY3LuxPR3MToEdwl-gXTbubp2JXuC?usp=drive_link>)
+- [Repositorio en GitHub](<https://github.com/azurae42/professor-ceiba>)

@@ -1,6 +1,14 @@
 # Reporte final — Profesor Ceiba: RAG sobre Pokémon
 
-*Proyecto final de Inteligencia Artificial · \[Nombre y matrícula\] · Diciembre de 2026*
+**Equipo: PokeTilines**
+
+**Integrantes:**
+
+- Chin Chan Anna Sofia
+- Nava Carpio Alan Roberto
+- Paredes Vázquez Ian
+
+**Fecha de entrega:** *7 de Diciembre de 2026*
 
 ## 1. Dominio y tamaño del corpus
 
@@ -25,3 +33,9 @@ Hay dos barreras. **(a) Umbral de score:** si el chunk más cercano tiene simili
 ## 5. Resultados de las pruebas
 
 Las preguntas del dominio (por ejemplo, la habilidad oculta de Bulbasaur) se responden con citas a chunks visibles en la interfaz, con su score. «¿Cuántas copas de TCG ganó Ash en el anime?» se abstiene por score (0.607). «¿Cuántos años tiene Charizard?» recibe una aclaración: es una especie sin edad única, y el dato de su longevidad no está. El índice persiste entre reinicios y generarlo costó unos US$0.42 en embeddings.
+
+## 6. Evidencias de la entrega
+
+- [Video y capturas](<https://drive.google.com/drive/folders/1dokXkAMDjDn2C8e7-yg1zRHcJdn5XFow?usp=drive_link>)
+- [Google Drive con `data/`, `cache/` y `chroma/`](<https://drive.google.com/drive/folders/120AQY3LuxPR3MToEdwl-gXTbubp2JXuC?usp=drive_link>)
+- [Repositorio en GitHub](<https://github.com/azurae42/professor-ceiba>)
