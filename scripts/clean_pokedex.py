@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """clean-pokedex.py — turn the raw WikiDex HTML in cache/ into clean Markdown in data/.
 
-Layout (all relative to this script's folder, same as fetch-pokedex.py):
+Layout (all relative to the project root, same as fetch-pokedex.py):
     cache/<idx>_<name>.html   raw articles (input)
     cache/pokedex.csv         idx,name,url (used for the `url` field; optional)
     data/<idx>_<name>.md      one cleaned article per Pokémon (output), e.g. 0025_pikachu.md
@@ -22,10 +22,10 @@ Tune the SKIP / KEEP sets below if you want a different scope.
 Re-running overwrites the output (cleaning is cheap), so just run it again after tweaks.
 
 Usage:
-    python clean-pokedex.py                  # everything in cache/
-    python clean-pokedex.py --limit 10       # first 10 files only (test run)
-    python clean-pokedex.py --only 25 133    # specific dex numbers
-    python clean-pokedex.py --jobs 1         # no multiprocessing (easier to debug)
+    python -m scripts.clean_pokedex.py                  # everything in cache/
+    python -m scripts.clean_pokedex.py --limit 10       # first 10 files only (test run)
+    python -m scripts.clean_pokedex.py --only 25 133    # specific dex numbers
+    python -m scripts.clean_pokedex.py --jobs 1         # no multiprocessing (easier to debug)
 
 Dependencies:  pip install beautifulsoup4 lxml
 """
@@ -43,7 +43,7 @@ from pathlib import Path
 
 from bs4 import BeautifulSoup, NavigableString, Tag
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent
 CACHE_DIR = ROOT / "cache"
 DATA_DIR = ROOT / "data"
 INDEX_CSV = CACHE_DIR / "pokedex.csv"

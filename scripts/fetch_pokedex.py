@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """fetch-pokedex.py — download the raw WikiDex HTML for every released Pokémon.
 
-Layout (all relative to this script's folder):
+Layout (all relative to the project root):
     cache/national_pokedex.html   National Pokédex list page (fetched if missing)
     cache/pokedex.csv             idx,name,url — generated from the list page
     cache/<idx>_<name>.html       one raw article per Pokémon, e.g. 0025_pikachu.html
@@ -11,8 +11,8 @@ Re-running is safe: anything already in cache/ is skipped, so an interrupted
 run just resumes where it stopped.
 
 Usage:
-    python fetch-pokedex.py              # everything that's missing
-    python fetch-pokedex.py --limit 10   # only 10 downloads, handy for a test run
+    python -m scripts.fetch_pokedex.py              # everything that's missing
+    python -m scripts.fetch_pokedex.py --limit 10   # only 10 downloads, handy for a test run
 
 Dependencies:  pip install requests beautifulsoup4 lxml
 """
@@ -30,7 +30,7 @@ from urllib.parse import urljoin
 import requests
 from bs4 import BeautifulSoup
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent
 CACHE_DIR = ROOT / "cache"
 DATA_DIR = ROOT / "data"
 
